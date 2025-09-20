@@ -1,0 +1,46 @@
+service: fake-review-detector
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: python3.9
+  stage: ${opt:stage, 'dev'}
+  region: ${opt:region, 'us-east-1'}
+  apiGateway:
+    cors:
+      origin: '*'
+      headers:
+        - Content-Type
+        - X-Amz-Date
+        - Authorization
+        - X-Api-Key
+        - X-Amz-Security-Token
+      allowCredentials: false
+
+functions:
+  detectReview:
+    handler: lambda_function.lambda_handler
+    events:
+      - http:
+          path: detect
+          method: post
+          cors: true
+      - http:
+          path: detect
+          method: options
+          cors: true
+    timeout: 10
+    memorySize: 256
+    environment:
+      PYTHONPATH: /var/runtime
+
+plugins:
+  - serverless-python-requirements
+
+custom:
+  pythonRequirements:
+    dockerizePip: non-linux
+    slim: true
+    strip: false
+    layer: true
